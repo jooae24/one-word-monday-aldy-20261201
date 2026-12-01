@@ -1,41 +1,34 @@
-// one-word-monday-aldy-20261201
-//
-// make.fun bounty: "One Word Monday".
-// One word that sums up a Monday: the weekend is over, the
-// week has begun, and the feeling is instantly recognisable.
-// One entry, 16 characters max. This program checks the word and
-// writes it to entry.txt.
+// One Word Monday (u-aldy998-one-word-monday-5ee29a92).
+// Writes the chosen single word summing up Monday to
+// $MAKEFUN_OUTPUT_DIR/entry.txt (default ./out/entry.txt).
+// Gate: UTF-8 text of 1 to 16 characters, one word or one emoji.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-
-const ENTRY =
-  "Mondoom";
-
+const ENTRY = "Mondaze";
 const MIN_CHARS = 1;
 const MAX_CHARS = 16;
 
-function checkEntry(text: string): void {
-  if (!text) throw new Error("entry is empty");
-  if (text.length < MIN_CHARS) throw new Error("entry is too short");
-  if (text.length > MAX_CHARS) {
-    throw new Error(`entry is ${text.length} chars; the limit is ${MAX_CHARS}`);
-  }
-  if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("entry must be a single line");
-  }
-  if (text.trim() !== text) throw new Error("entry has leading/trailing whitespace");
-  if (/\s\s/.test(text)) throw new Error("entry has a double space");
-  if (/\s/.test(text)) throw new Error("entry must be a single word");
+const chars = [...ENTRY];
+if (chars.length < MIN_CHARS || chars.length > MAX_CHARS) {
+  throw new Error(`entry is ${chars.length} chars, outside ${MIN_CHARS}-${MAX_CHARS}`);
+}
+if (ENTRY.trim() !== ENTRY || ENTRY.length === 0) {
+  throw new Error("entry must not be empty or padded with whitespace");
+}
+if (/\s/.test(ENTRY)) {
+  throw new Error("entry must be a single word with no spaces");
+}
+if (!/^[A-Za-z]+$/.test(ENTRY)) {
+  throw new Error("entry must be letters only so it reads as one clean word");
 }
 
-function main(): void {
-  checkEntry(ENTRY);
-  const outputDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
-  mkdirSync(outputDir, { recursive: true });
-  const outputFile = join(outputDir, "entry.txt");
-  writeFileSync(outputFile, ENTRY + "\n", "utf8");
-  console.log(`entry (${ENTRY.length} chars) saved to ${outputFile}`);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== ENTRY) {
+  throw new Error("round-trip mismatch: written file differs from entry");
 }
-
-main();
+console.log(`OK: wrote ${chars.length} chars to ${join(outDir, "entry.txt")}`);
+console.log(`OK: verified round-trip, ${[...written].length} chars`);
